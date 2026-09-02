@@ -49,13 +49,15 @@ class OllamaClient:
         tags = self._get("/api/tags")
         return any(tag.get("name") == target for tag in tags.get("models", []))
 
-    def generate(self, prompt: str, name: Optional[str] = None) -> str:
+    def generate(self, prompt: str, name: Optional[str] = None, num_predict: Optional[int] = None) -> str:
         """Отправляет одиночный промпт в модель и возвращает текстовый ответ.
 
-        Каждый вызов создаёт новый контекст (stream=False, без истории),
-        что соответствует требованию «1 сообщение = 1 новый чат».
+        Каждый вызов создаёт новый контекст (stream=False, без истории).
+        num_predict ограничивает длину ответа (аналог OLLAMA_NUM_PREDICT).
         """
         payload = {"model": name or self.model, "prompt": prompt, "stream": False}
+        if num_predict is not None:
+            payload["options"] = {"num_predict": num_predict}
         body = self._post("/api/generate", payload)
         return body.get("response", "").strip()
 
